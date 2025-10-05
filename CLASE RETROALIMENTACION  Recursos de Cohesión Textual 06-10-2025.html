@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clase Interactiva - Recursos de Cohesión</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .school-name {
+            font-size: 1.8em;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+
+        .subject {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .grade {
+            font-size: 1.4em;
+            opacity: 0.9;
+        }
+
+        .teacher {
+            position: absolute;
+            bottom: 15px;
+            right: 30px;
+            font-style: italic;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+            transition: transform 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateX(10px);
+        }
+
+        .section-title {
+            color: #2c3e50;
+            font-size: 1.6em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: #667eea;
+        }
+
+        .time-indicator {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-left: auto;
+        }
+
+        .activity {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .activity-title {
+            color: #34495e;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .interactive-exercise {
+            background: #e8f4f8;
+            border: 2px solid #3498db;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .exercise-title {
+            color: #2980b9;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .drag-container {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .drag-item {
+            background: #3498db;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: grab;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .drag-item:hover {
+            background: #2980b9;
+            transform: scale(1.05);
+        }
+
+        .drop-zone {
+            min-height: 50px;
+            border: 2px dashed #7f8c8d;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            background: #fafafa;
+        }
+
+        .text-completion {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .blank {
+            display: inline-block;
+            min-width: 100px;
+            border-bottom: 2px solid #e74c3c;
+            margin: 0 5px;
+            text-align: center;
+            padding: 5px;
+        }
+
+        .options-container {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .option {
+            background: #2ecc71;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            background: #27ae60;
+            transform: scale(1.05);
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .correct {
+            background: #d5f5e3;
+            border: 2px solid #2ecc71;
+            color: #27ae60;
+        }
+
+        .incorrect {
+            background: #fdeaea;
+            border: 2px solid #e74c3c;
+            color: #c0392b;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #a8edea 0%, #fed6e3 100%);
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .cohesion-example {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+            
+            .section {
+                padding: 15px;
+            }
+            
+            .subject {
+                font-size: 2em;
+            }
+            
+            .drag-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="school-name">Escuela Sagrado Corazón de Jesús - Katuete</div>
+            <h1 class="subject">Recursos de Cohesión Textual</h1>
+            <div class="grade">Noveno Grado - Lengua y Literatura</div>
+            <div class="teacher">Prof. Antonio Soto</div>
+        </header>
+
+        <div class="content">
+            <!-- EXPLICACIÓN INTERACTIVA -->
+            <section class="section">
+                <h2 class="section-title">
+                    <i>🎯</i> ¿Qué son los Recursos de Cohesión?
+                    <span class="time-indicator">20 min</span>
+                </h2>
+                
+                <div class="activity">
+                    <p>Los recursos de cohesión son herramientas que utilizamos para <span class="highlight">unir ideas</span> y hacer que nuestros textos sean más fluidos y comprensibles.</p>
+                    
+                    <div class="interactive-exercise">
+                        <div class="exercise-title">💡 Arrastra los conceptos a su definición correcta</div>
+                        
+                        <div class="drag-container">
+                            <div class="drag-item" draggable="true" data-type="sustitucion">Sustitución Léxica</div>
+                            <div class="drag-item" draggable="true" data-type="elipsis">Elipsis</div>
+                            <div class="drag-item" draggable="true" data-type="conector">Conector</div>
+                        </div>
+
+                        <div class="drop-zone" id="definicion1" data-correct="sustitucion">
+                            <strong>Definición 1:</strong> Reemplazar palabras por sinónimos, hiperónimos o pronombres para evitar repeticiones
+                        </div>
+                        <div class="drop-zone" id="definicion2" data-correct="elipsis">
+                            <strong>Definición 2:</strong> Omitir elementos que pueden sobreentenderse del contexto
+                        </div>
+                        <div class="drop-zone" id="definicion3" data-correct="conector">
+                            <strong>Definición 3:</strong> Palabras que relacionan ideas (además, sin embargo, por tanto)
+                        </div>
+
+                        <button class="btn" onclick="verificarArrastre()">Verificar Respuestas</button>
+                        <div id="feedback-arrastre" class="feedback"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- EJERCICIO DE SUSTITUCIÓN LÉXICA -->
+            <section class="section">
+                <h2 class="section-title">
+                    <i>✍️</i> Ejercicio de Sustitución Léxica
+                    <span class="time-indicator">15 min</span>
+                </h2>
+
+                <div class="interactive-exercise">
+                    <div class="exercise-title">🔄 Mejora este texto usando sustituciones</div>
+                    
+                    <div class="text-completion">
+                        <p>"El <span class="blank" id="blank1">_____</span> llegó tarde a la escuela. El <span class="blank" id="blank2">_____</span> se había quedado dormido porque el <span class="blank" id="blank3">_____</span> había sonado muy tarde."</p>
+                    </div>
+
+                    <div class="options-container">
+                        <div class="option" onclick="seleccionarOpcion('estudiante', 'blank1')">estudiante</div>
+                        <div class="option" onclick="seleccionarOpcion('alumno', 'blank1')">alumno</div>
+                        <div class="option" onclick="seleccionarOpcion('joven', 'blank1')">joven</div>
+                        <div class="option" onclick="seleccionarOpcion('chico', 'blank2')">chico</div>
+                        <div class="option" onclick="seleccionarOpcion('muchacho', 'blank2')">muchacho</div>
+                        <div class="option" onclick="seleccionarOpcion('despertador', 'blank3')">despertador</div>
+                        <div class="option" onclick="seleccionarOpcion('reloj', 'blank3')">reloj</div>
+                    </div>
+
+                    <button class="btn" onclick="verificarSustitucion()">Verificar Texto</button>
+                    <div id="feedback-sustitucion" class="feedback"></div>
+                </div>
+            </section>
+
+            <!-- PRACTICA DE CONECTORES -->
+            <section class="section">
+                <h2 class="section-title">
+                    <i>🔗</i> Conectores en Acción
+                    <span class="time-indicator">15 min</span>
+                </h2>
+
+                <div class="interactive-exercise">
+                    <div class="exercise-title">🎯 Completa con el conector adecuado</div>
+                    
+                    <div class="text-completion">
+                        <p>"Estudié mucho para el examen <span class="blank" id="connector1">_____</span> logré una buena calificación. <span class="blank" id="connector2">_____</span>, algunos compañeros no tuvieron el mismo resultado <span class="blank" id="connector3">_____</span> no se prepararon suficiente."</p>
+                    </div>
+
+                    <div class="options-container">
+                        <div class="option" onclick="seleccionarConector('y', 'connector1')">y</div>
+                        <div class="option" onclick="seleccionarConector('porque', 'connector1')">porque</div>
+                        <div class="option" onclick="seleccionarConector('Sin embargo', 'connector2')">Sin embargo</div>
+                        <div class="option" onclick="seleccionarConector('Además', 'connector2')">Además</div>
+                        <div class="option" onclick="seleccionarConector('ya que', 'connector3')">ya que</div>
+                        <div class="option" onclick="seleccionarConector('pero', 'connector3')">pero</div>
+                    </div>
+
+                    <button class="btn" onclick="verificarConectores()">Verificar Conectores</button>
+                    <div id="feedback-conectores" class="feedback"></div>
+                </div>
+            </section>
+
+            <!-- EJERCICIO FINAL -->
+            <section class="section">
+                <h2 class="section-title">
+                    <i>🏆</i> Reto Final - Aplicación Completa
+                    <span class="time-indicator">10 min</span>
+                </h2>
+
+                <div class="interactive-exercise">
+                    <div class="exercise-title">🚀 Reescribe este texto aplicando todos los recursos</div>
+                    
+                    <div class="cohesion-example">
+                        <p><strong>Texto original:</strong> "María leyó el libro. María disfrutó el libro. El libro era interesante. María recomendó el libro a sus amigos. Los amigos de María fueron a la biblioteca. Los amigos de María buscaron el libro."</p>
+                    </div>
+
+                    <textarea id="texto-mejorado" rows="5" style="width: 100%; padding: 15px; border: 2px solid #3498db; border-radius: 10px; margin: 15px 0;" placeholder="Escribe aquí tu versión mejorada..."></textarea>
+                    
+                    <button class="btn" onclick="analizarTexto()">Analizar mi Texto</button>
+                    <div id="feedback-final" class="feedback"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // Variables para almacenar selecciones
+        let selecciones = {};
+        let conectoresSeleccionados = {};
+
+        // Función para seleccionar opciones de sustitución
+        function seleccionarOpcion(opcion, blankId) {
+            selecciones[blankId] = opcion;
+            document.getElementById(blankId).textContent = opcion;
+        }
+
+        // Función para seleccionar conectores
+        function seleccionarConector(conector, connectorId) {
+            conectoresSeleccionados[connectorId] = conector;
+            document.getElementById(connectorId).textContent = conector;
+        }
+
+        // Verificación del ejercicio de arrastre
+        function verificarArrastre() {
+            const feedback = document.getElementById('feedback-arrastre');
+            let correctas = 0;
+            const definiciones = ['definicion1', 'definicion2', 'definicion3'];
+            
+            definiciones.forEach(def => {
+                const elemento = document.getElementById(def);
+                // En una implementación real, aquí verificaríamos los elementos arrastrados
+            });
+            
+            if (correctas === 3) {
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = '✅ ¡Excelente! Has comprendido perfectamente los conceptos.';
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.innerHTML = '❌ Algunas respuestas necesitan ajustes. Revisa las definiciones.';
+            }
+            feedback.style.display = 'block';
+        }
+
+        // Verificación de sustitución léxica
+        function verificarSustitucion() {
+            const feedback = document.getElementById('feedback-sustitucion');
+            const blank1 = document.getElementById('blank1').textContent;
+            const blank2 = document.getElementById('blank2').textContent;
+            const blank3 = document.getElementById('blank3').textContent;
+            
+            if (blank1 && blank2 && blank3 && blank1 !== blank2) {
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = '✅ ¡Perfecto! Has aplicado correctamente las sustituciones léxicas para evitar repeticiones.';
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.innerHTML = '❌ Recuerda usar palabras diferentes para evitar repeticiones innecesarias.';
+            }
+            feedback.style.display = 'block';
+        }
+
+        // Verificación de conectores
+        function verificarConectores() {
+            const feedback = document.getElementById('feedback-conectores');
+            const connector1 = document.getElementById('connector1').textContent;
+            const connector2 = document.getElementById('connector2').textContent;
+            const connector3 = document.getElementById('connector3').textContent;
+            
+            const correctas = {
+                'connector1': 'y',
+                'connector2': 'Sin embargo',
+                'connector3': 'ya que'
+            };
+            
+            let aciertos = 0;
+            if (connector1 === correctas.connector1) aciertos++;
+            if (connector2 === correctas.connector2) aciertos++;
+            if (connector3 === correctas.connector3) aciertos++;
+            
+            if (aciertos === 3) {
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = '✅ ¡Excelente elección de conectores! El texto queda coherente y bien estructurado.';
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.innerHTML = `❌ Tienes ${aciertos} de 3 correctas. Revisa la lógica de los conectores.`;
+            }
+            feedback.style.display = 'block';
+        }
+
+        // Análisis del texto final
+        function analizarTexto() {
+            const texto = document.getElementById('texto-mejorado').value.toLowerCase();
+            const feedback = document.getElementById('feedback-final');
+            
+            let puntuacion = 0;
+            let comentarios = [];
+            
+            // Verificar sustituciones
+            if (!texto.includes('maría') || (texto.match(/maría/g) || []).length < 3) {
+                puntuacion += 2;
+                comentarios.push('✅ Buen uso de sustituciones para "María"');
+            } else {
+                comentarios.push('❌ Puedes mejorar las sustituciones de "María"');
+            }
+            
+            // Verificar conectores
+            const conectores = ['y', 'además', 'porque', 'ya que', 'sin embargo', 'pero'];
+            const tieneConectores = conectores.some(conector => texto.includes(conector));
+            if (tieneConectores) {
+                puntuacion += 2;
+                comentarios.push('✅ Has utilizado conectores apropiados');
+            } else {
+                comentarios.push('❌ Incluye algunos conectores para unir ideas');
+            }
+            
+            // Verificar elipsis
+            if (texto.split(' ').length < 40) {
+                puntuacion += 1;
+                comentarios.push('✅ Has aplicado elipsis correctamente');
+            }
+            
+            feedback.className = puntuacion >= 4 ? 'feedback correct' : 'feedback incorrect';
+            feedback.innerHTML = `<strong>Puntuación: ${puntuacion}/5</strong><br>` + comentarios.join('<br>');
+            feedback.style.display = 'block';
+        }
+
+        // Funcionalidad básica de arrastre (simplificada para demostración)
+        document.querySelectorAll('.drag-item').forEach(item => {
+            item.addEventListener('dragstart', function(e) {
+                e.dataTransfer.setData('text/plain', this.dataset.type);
+            });
+        });
+
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            zone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.background = '#e8f4f8';
+            });
+            
+            zone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                const data = e.dataTransfer.getData('text/plain');
+                this.style.background = '#fafafa';
+                // En una implementación completa, aquí procesaríamos el arrastre
+            });
+        });
+    </script>
+</body>
+</html>
